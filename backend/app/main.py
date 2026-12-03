@@ -58,7 +58,7 @@ def _seed_public_demo_fixtures() -> None:
             title="Missing Content-Security-Policy (CSP) Header on Checkout Fixture",
             description="Synthetic fixture response omits a Content-Security-Policy directive restricting inline script execution.",
             severity=FindingSeverity.HIGH.value,
-            status=FindingStatus.VERIFIED.value,
+            status=FindingStatus.DRAFT.value,
             affected_url="https://demo-shop.proofhunt.local/checkout",
             cwe_id="CWE-693",
             remediation_guidance="Configure a strict default-src 'self' Content-Security-Policy header.",
@@ -70,7 +70,7 @@ def _seed_public_demo_fixtures() -> None:
             title="Insufficient Contrast Ratio on Secondary Cart Action Button",
             description="Measured contrast ratio 3.1:1 falls below WCAG 2.2 AA 4.5:1 threshold for normal text.",
             severity=FindingSeverity.MEDIUM.value,
-            status=FindingStatus.VERIFIED.value,
+            status=FindingStatus.DRAFT.value,
             affected_url="https://demo-shop.proofhunt.local/cart",
             remediation_guidance="Darken button foreground text to #0F172A on light surface.",
         )
@@ -81,7 +81,7 @@ def _seed_public_demo_fixtures() -> None:
             title="Missing Canonical Link Tag on Fixture Landing Page",
             description="Synthetic documentation fixture omits rel='canonical' metadata.",
             severity=FindingSeverity.LOW.value,
-            status=FindingStatus.VERIFIED.value,
+            status=FindingStatus.DRAFT.value,
             affected_url="https://docs-fixture.proofhunt.local/",
             remediation_guidance="Add <link rel='canonical'> in document head.",
         )
