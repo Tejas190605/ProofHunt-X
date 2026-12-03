@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-main: #0a0e17;
+    --card-main: #111827;
+    --border-subtle: #1e293b;
+    --accent-cyan: #0284c7;
+    --text-primary: #f8fafc;
+    --text-muted: #94a3b8;
+  }
+
+  body {
+    @apply bg-slate-950 text-slate-100 min-h-screen overflow-x-hidden antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  /* Accessible focus indicators */
+  *:focus-visible {
+    @apply outline-none ring-2 ring-cyan-500/60 ring-offset-2 ring-offset-slate-950;
+  }
+}
+
+/* Typography helper classes */
+.page-title {
+  @apply text-2xl md:text-3xl font-bold tracking-tight text-slate-100;
+}
+
+.page-subtitle {
+  @apply text-sm md:text-base text-slate-400 font-normal leading-relaxed;
+}
+
+.section-heading {
+  @apply text-lg md:text-xl font-semibold tracking-tight text-slate-100;
+}
+
+.card-title {
+  @apply text-base font-semibold text-slate-200 tracking-tight;
+}
+
+/* Glass & Card elevations */
+.glass-panel {
+  @apply bg-slate-900/80 backdrop-blur-md border border-slate-800/80 shadow-lg rounded-xl;
+}
+
+.card-standard {
+  @apply bg-slate-900/90 border border-slate-800/80 rounded-xl p-5 shadow-sm transition-all duration-200 hover:border-slate-700/80;
+}
+
+.card-interactive {
+  @apply bg-slate-900/90 border border-slate-800/80 rounded-xl p-5 shadow-sm transition-all duration-200 hover:border-cyan-500/40 hover:shadow-cyan-950/20 cursor-pointer;
+}
+
+/* Stepper state animations */
+@keyframes pulse-subtle {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.03);
+  }
+}
+
+.animate-pulse-subtle {
+  animation: pulse-subtle 2s infinite ease-in-out;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(11, 15, 25, 0.7);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(51, 65, 85, 0.7);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.9);
+}

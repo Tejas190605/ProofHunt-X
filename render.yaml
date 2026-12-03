@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: proofhunt-x-api
+    env: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: PUBLIC_DEMO_MODE
+        value: "true"
