@@ -28,27 +28,32 @@ def _seed_public_demo_fixtures() -> None:
 
     db = SessionLocal()
     try:
-        if db.query(Target).count() > 0:
+        if db.query(Finding).count() >= 25:
             return
-        t1 = Target(
-            name="Demo Commerce Portal (Synthetic Fixture)",
-            domain="demo-shop.proofhunt.local",
-            url="https://demo-shop.proofhunt.local",
-            category="E-Commerce Fixture",
-            description="Controlled synthetic target for sanitized portfolio evaluation.",
-            scope_type="IN_SCOPE",
-            authorization_status="AUTHORIZED_SYNTHETIC_DEMO",
-        )
-        t2 = Target(
-            name="Portal Documentation Fixture (Synthetic)",
-            domain="docs-fixture.proofhunt.local",
-            url="https://docs-fixture.proofhunt.local",
-            category="Documentation Fixture",
-            description="Read-only synthetic accessibility and SEO fixture.",
-            scope_type="IN_SCOPE",
-            authorization_status="AUTHORIZED_SYNTHETIC_DEMO",
-        )
-        db.add_all([t1, t2])
+        t1 = db.query(Target).filter_by(domain="demo-shop.proofhunt.local").first()
+        t2 = db.query(Target).filter_by(domain="docs-fixture.proofhunt.local").first()
+        if t1 is None:
+            t1 = Target(
+                name="Demo Commerce Portal (Synthetic Fixture)",
+                domain="demo-shop.proofhunt.local",
+                url="https://demo-shop.proofhunt.local",
+                category="E-Commerce Fixture",
+                description="Controlled synthetic target for sanitized portfolio evaluation.",
+                scope_type="IN_SCOPE",
+                authorization_status="AUTHORIZED_SYNTHETIC_DEMO",
+            )
+            db.add(t1)
+        if t2 is None:
+            t2 = Target(
+                name="Portal Documentation Fixture (Synthetic)",
+                domain="docs-fixture.proofhunt.local",
+                url="https://docs-fixture.proofhunt.local",
+                category="Documentation Fixture",
+                description="Read-only synthetic accessibility and SEO fixture.",
+                scope_type="IN_SCOPE",
+                authorization_status="AUTHORIZED_SYNTHETIC_DEMO",
+            )
+            db.add(t2)
         db.flush()
 
         f1 = Finding(
@@ -86,6 +91,48 @@ def _seed_public_demo_fixtures() -> None:
             remediation_guidance="Add <link rel='canonical'> in document head.",
         )
         db.add_all([f1, f2, f3])
+
+        # Expand to 25 distinct website-quality fixture scenarios & 75 synthetic findings
+        scenario_specs = [
+            (AuditType.ACCESSIBILITY.value, "WCAG 2.2 AA Images", "Missing Image Alternative Text on Hero Banner", FindingSeverity.MEDIUM.value, "/catalog", "Add descriptive alt text to product hero image."),
+            (AuditType.ACCESSIBILITY.value, "WCAG 2.2 AA Forms", "Missing Form Label on Newsletter Email Input", FindingSeverity.HIGH.value, "/footer", "Associate <label for='email'> with input."),
+            (AuditType.ACCESSIBILITY.value, "WCAG 2.2 AA Structure", "Skipped Heading Hierarchy (H1 to H4)", FindingSeverity.LOW.value, "/docs", "Use sequential h1 -> h2 -> h3 heading levels."),
+            (AuditType.ACCESSIBILITY.value, "WCAG 2.2 AA Keyboard", "Keyboard Trap in Modal Dialog Focus Loop", FindingSeverity.HIGH.value, "/checkout", "Restore Escape key handler and focus return."),
+            (AuditType.SEO.value, "Metadata & Crawlability", "Missing Document Title on Fixture Subpage", FindingSeverity.MEDIUM.value, "/pricing", "Set unique <title> element per route."),
+            (AuditType.SEO.value, "Metadata & Crawlability", "Missing Meta Description on Fixture Category", FindingSeverity.LOW.value, "/categories", "Add concise 140-char meta description."),
+            (AuditType.SEO.value, "Metadata & Crawlability", "Duplicate OpenGraph Metadata Tags", FindingSeverity.LOW.value, "/blog", "Deduplicate og:title tags in layout."),
+            (AuditType.FUNCTIONAL.value, "Navigation Integrity", "Broken Internal Anchor Link in Sidebar", FindingSeverity.MEDIUM.value, "/docs/guide", "Update href to valid #section-overview."),
+            (AuditType.PERFORMANCE.value, "Asset Optimization", "Oversized Uncompressed PNG Fixture Asset (4.2 MB)", FindingSeverity.MEDIUM.value, "/gallery", "Convert hero fixture asset to WebP/AVIF."),
+            (AuditType.PERFORMANCE.value, "Core Web Vitals", "Cumulative Layout Shift from Unsized Banner", FindingSeverity.MEDIUM.value, "/home", "Reserve explicit width/height attributes."),
+            (AuditType.PERFORMANCE.value, "Bundle & Caching", "Unminified Legacy Script Loaded Synchronously", FindingSeverity.LOW.value, "/legacy", "Defer non-critical fixture script."),
+            (AuditType.FUNCTIONAL.value, "Loading States", "Missing Loading Indicator During Filter Change", FindingSeverity.LOW.value, "/search", "Show accessible loading skeleton state."),
+            (AuditType.FUNCTIONAL.value, "Form Validation", "Invalid Postal Code Accepted Without Guard", FindingSeverity.MEDIUM.value, "/address", "Validate postal pattern before submit."),
+            (AuditType.FUNCTIONAL.value, "Error Messaging", "Ambiguous Generic Form Error Banner", FindingSeverity.LOW.value, "/support", "Display field-specific validation hint."),
+            (AuditType.FUNCTIONAL.value, "Routing & 404", "Broken Fixture Breadcrumb Parent Route", FindingSeverity.MEDIUM.value, "/orders/404", "Route breadcrumb cleanly to /orders."),
+            (AuditType.FUNCTIONAL.value, "Deduplication", "Duplicate Accessibility Finding Across 3 Routes", FindingSeverity.LOW.value, "/shared-nav", "Cluster identical symptom via canonical key."),
+            (AuditType.UI_UX.value, "Responsive Layout", "Horizontal Scroll Overflow at 360px Mobile", FindingSeverity.HIGH.value, "/pricing-table", "Wrap wide pricing table in responsive grid."),
+            (AuditType.UI_UX.value, "Empty States", "Blank Panel Shown When Filter Returns Zero", FindingSeverity.LOW.value, "/archive", "Render actionable empty-state reset button."),
+            (AuditType.UI_UX.value, "Status Consistency", "Inconsistent Badge Color for Resolved State", FindingSeverity.LOW.value, "/tickets", "Standardize semantic status palette."),
+            (AuditType.SECURITY.value, "Safe Config Review", "Permissive Referrer-Policy Header on Fixture", FindingSeverity.LOW.value, "/checkout", "Set strict-origin-when-cross-origin."),
+            (AuditType.FUNCTIONAL.value, "Evidence Management", "Verified SHA-256 Fixture Snapshot Provenance", FindingSeverity.INFO.value, "/evidence", "Preserve immutable evidence hash record."),
+            (AuditType.UI_UX.value, "Severity Comparison", "High vs Medium Triage Score Benchmark", FindingSeverity.MEDIUM.value, "/triage", "Compare remediation effort vs impact."),
+        ]
+        for idx, (atype, cat, title, sev, path, fix) in enumerate(scenario_specs):
+            for dup_copy in range(3):
+                tgt = t1 if (idx + dup_copy) % 2 == 0 else t2
+                db.add(
+                    Finding(
+                        target_id=tgt.id,
+                        audit_type=atype,
+                        category=cat,
+                        title=title if dup_copy == 0 else f"{title} (Fixture Variant #{dup_copy + 1})",
+                        description=f"Controlled synthetic scenario #{idx + 4} on {tgt.domain}{path}.",
+                        severity=sev,
+                        status=FindingStatus.CONFIRMED.value if dup_copy == 1 else FindingStatus.DRAFT.value,
+                        affected_url=f"{tgt.url}{path}",
+                        remediation_guidance=fix,
+                    )
+                )
         db.flush()
 
         r1 = Report(
